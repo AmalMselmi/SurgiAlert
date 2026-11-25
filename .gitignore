@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets (never commit)
+.env
+
+# Data and models are NOT stored in Git (too big, and data has its own license)
+data/raw/
+data/processed/
+artifacts/models/
+*.pkl
+*.joblib
+
+# Generated audit outputs can be regenerated
+artifacts/audit/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

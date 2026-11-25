@@ -1,0 +1,109 @@
+name,table,group,description,unit,availability,use_as_feature,notes
+caseid,clinical,identifier,Case ID,,identifier,no,Join key between the clinical and lab tables.
+subjectid,clinical,identifier,De-identified hospital ID of the patient,,identifier,no,Used ONLY to keep all cases of one patient in the same train/test partition (237 patients have several cases).
+casestart,clinical,time_anchor,"Recording start time (always 0, set for anonymization)",sec,time_anchor,no,All VitalDB times are seconds counted from casestart of the same case.
+caseend,clinical,time_anchor,Recording end time,sec,time_anchor,derived,Used only to compute durations.
+anestart,clinical,time_anchor,Anesthesia start time,sec,time_anchor,derived,Used only to compute durations.
+aneend,clinical,time_anchor,Anesthesia end time,sec,time_anchor,derived,In 53 cases aneend is earlier than opend (timing inconsistency).
+opstart,clinical,time_anchor,Operation start time,sec,time_anchor,derived,Used only to compute durations.
+opend,clinical,time_anchor,Operation end time,sec,time_anchor,derived,"Defines time zero (t0) of the 72-hour monitoring window. Published work reports it can be filled a few minutes early in some cases; treated as a small, documented uncertainty."
+adm,clinical,time_anchor,Admission time relative to casestart,sec,time_anchor,derived,Always <= 0. 61 cases are admitted more than 30 days before surgery; the minimum (about -3.7e9 s) is not plausible. Never used raw.
+dis,clinical,outcome,Discharge time relative to casestart (also marks in-hospital death time),sec,outcome,no,27 cases have dis <= opend (corrupt). Converted to discharge_h and set to NaN when invalid. Never a feature.
+icu_days,clinical,outcome,"ICU length of stay (assumed, integer days)",days,outcome,no,"The shipped parameter file documents 'los_icu' instead, so the meaning of icu_days is an ASSUMPTION. It behaves like ICU days (integer, up to 179), but 15 of 1198 cases with ICU>0 exceed the post-operative stay by more than one day. Has no start time. Never a feature."
+death_inhosp,clinical,outcome,In-hospital mortality (1 = died),,outcome,no,Never a feature.
+age,clinical,demographics,Age,years,preop,yes,
+sex,clinical,demographics,Sex,M/F,preop,yes,
+height,clinical,demographics,Height,cm,preop,yes,
+weight,clinical,demographics,Weight,kg,preop,yes,
+bmi,clinical,demographics,Body mass index,kg/m2,preop,yes,
+asa,clinical,preop_status,ASA physical status classification,,preop,yes,
+emop,clinical,preop_status,Emergency operation (1 = yes),,preop,yes,
+department,clinical,surgery,Surgical department,,preop,yes,
+optype,clinical,surgery,Surgery type,,preop,yes,Old label rules used keywords of optype/opname; they are not used to define the new targets.
+dx,clinical,surgery,Diagnosis (free text),,preop,derived,High-cardinality text; only grouped categories may be used.
+opname,clinical,surgery,Operation name (free text),,intraop_end,derived,High-cardinality text; only grouped categories may be used. Known at the end of surgery.
+approach,clinical,surgery,Surgical approach,,intraop_end,yes,
+position,clinical,surgery,Surgical position,,intraop_end,yes,
+ane_type,clinical,surgery,Anesthesia type,,intraop_end,yes,
+preop_htn,clinical,preop_status,Preoperative hypertension (1 = yes),,preop,yes,
+preop_dm,clinical,preop_status,Preoperative diabetes (1 = yes),,preop,yes,
+preop_ecg,clinical,preop_status,Preoperative ECG finding (text category),,preop,yes,The official parameter file lists preop_arrhythmia instead; this file has preop_ecg.
+preop_pft,clinical,preop_status,Preoperative pulmonary function (text category),,preop,yes,
+preop_hb,clinical,preop_lab,Preoperative hemoglobin,g/dL,preop,yes,
+preop_plt,clinical,preop_lab,Preoperative platelet count,x1000/mcL,preop,yes,
+preop_pt,clinical,preop_lab,Preoperative PT,%,preop,yes,
+preop_aptt,clinical,preop_lab,Preoperative aPTT,sec,preop,yes,
+preop_na,clinical,preop_lab,Preoperative sodium,mmol/L,preop,yes,
+preop_k,clinical,preop_lab,Preoperative potassium,mmol/L,preop,yes,
+preop_gluc,clinical,preop_lab,Preoperative glucose,mg/dL,preop,yes,
+preop_alb,clinical,preop_lab,Preoperative albumin,g/dL,preop,yes,
+preop_ast,clinical,preop_lab,Preoperative AST (GOT),IU/L,preop,yes,
+preop_alt,clinical,preop_lab,Preoperative ALT (GPT),IU/L,preop,yes,
+preop_bun,clinical,preop_lab,Preoperative blood urea nitrogen,mg/dL,preop,yes,
+preop_cr,clinical,preop_lab,Preoperative creatinine,mg/dL,preop,yes,
+preop_ph,clinical,preop_lab,Preoperative pH,,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+preop_hco3,clinical,preop_lab,Preoperative HCO3-,mmol/L,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+preop_be,clinical,preop_lab,Preoperative base excess,mmol/L,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+preop_pao2,clinical,preop_lab,Preoperative PaO2,mmHg,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+preop_paco2,clinical,preop_lab,Preoperative PaCO2,mmHg,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+preop_sao2,clinical,preop_lab,Preoperative SpO2,%,preop,yes,"About 90% missing (blood gas); never fill with a fake value, keep a 'missing' indicator."
+cormack,clinical,airway,Cormack grade (airway difficulty),,intraop_end,yes,
+airway,clinical,airway,Airway route,,intraop_end,yes,
+tubesize,clinical,airway,Endotracheal tube size,mm,intraop_end,no,Device detail with no clinical rationale for risk; excluded to keep the model simple.
+dltubesize,clinical,airway,Double lumen tube size,Fr,intraop_end,no,Device detail; excluded.
+lmasize,clinical,airway,LMA size,,intraop_end,no,Device detail; excluded.
+iv1,clinical,lines,Site of IV line (1),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+iv2,clinical,lines,Site of IV line (2),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+aline1,clinical,lines,Site of arterial line (1),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+aline2,clinical,lines,Site of arterial line (2),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+cline1,clinical,lines,Site of central line (1),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+cline2,clinical,lines,Site of central line (2),,intraop_end,derived,Only 'line present' indicators may be derived (for example has_central_line).
+intraop_ebl,clinical,intraop_summary,Estimated blood loss,mL,intraop_end,yes,"Defined the OLD hemorrhage proxy label. That is no problem now: the new targets (death, ICU, stay) do not use it, so it is a legitimate feature known at end of surgery."
+intraop_uo,clinical,intraop_summary,Intraoperative urine output,mL,intraop_end,yes,
+intraop_rbc,clinical,intraop_summary,Intraoperative RBC transfusion,Unit,intraop_end,yes,"Defined the OLD hemorrhage proxy label. That is no problem now: the new targets (death, ICU, stay) do not use it, so it is a legitimate feature known at end of surgery."
+intraop_ffp,clinical,intraop_summary,Intraoperative FFP transfusion,Unit,intraop_end,yes,
+intraop_crystalloid,clinical,intraop_summary,Intraoperative crystalloid,mL,intraop_end,yes,
+intraop_colloid,clinical,intraop_summary,Intraoperative colloid,mL,intraop_end,yes,
+intraop_ppf,clinical,intraop_summary,Propofol bolus,mg,intraop_end,yes,
+intraop_mdz,clinical,intraop_summary,Midazolam,mg,intraop_end,yes,
+intraop_ftn,clinical,intraop_summary,Fentanyl,mcg,intraop_end,yes,
+intraop_rocu,clinical,intraop_summary,Rocuronium,mg,intraop_end,yes,
+intraop_vecu,clinical,intraop_summary,Vecuronium,mg,intraop_end,yes,
+intraop_eph,clinical,intraop_summary,Ephedrine,mg,intraop_end,yes,
+intraop_phe,clinical,intraop_summary,Phenylephrine,mcg,intraop_end,yes,
+intraop_epi,clinical,intraop_summary,Epinephrine,mcg,intraop_end,yes,
+intraop_ca,clinical,intraop_summary,Calcium chloride,mg,intraop_end,yes,
+hct,lab_test,lab_series,Hematocrit (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+k,lab_test,lab_series,Potassium (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+na,lab_test,lab_series,Sodium (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+hb,lab_test,lab_series,Hemoglobin (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+wbc,lab_test,lab_series,White blood cell count (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+plt,lab_test,lab_series,Platelet count (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+cl,lab_test,lab_series,Chloride (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+cr,lab_test,lab_series,Creatinine (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+bun,lab_test,lab_series,Blood urea nitrogen (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+gfr,lab_test,lab_series,Glomerular filtration rate (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+alb,lab_test,lab_series,Albumin (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+tbil,lab_test,lab_series,Total bilirubin (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+tprot,lab_test,lab_series,Total protein (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ast,lab_test,lab_series,AST (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+alt,lab_test,lab_series,ALT (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+gluc,lab_test,lab_series,Glucose (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+crp,lab_test,lab_series,C-reactive protein (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ptinr,lab_test,lab_series,PT INR (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ptsec,lab_test,lab_series,PT (seconds) (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+pt%,lab_test,lab_series,PT (percent) (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+aptt,lab_test,lab_series,aPTT (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+fib,lab_test,lab_series,Fibrinogen (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ica,lab_test,lab_series,Ionized calcium (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+p,lab_test,lab_series,Phosphorus (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ph,lab_test,lab_series,Blood pH (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+po2,lab_test,lab_series,pO2 (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+pco2,lab_test,lab_series,pCO2 (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+hco3,lab_test,lab_series,Bicarbonate (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+sao2,lab_test,lab_series,Oxygen saturation (blood gas) (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+lac,lab_test,lab_series,Lactate (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+be,lab_test,lab_series,Base excess (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+esr,lab_test,lab_series,Erythrocyte sedimentation rate (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ammo,lab_test,lab_series,Ammonia (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
+ccr,lab_test,lab_series,Creatinine clearance (time-stamped result),verify in Phase 3,lab_series,derived,Usable only through summaries of results whose specimen time + assumed turnaround is <= the checkpoint. Specimen time is lab_data.dt (seconds from casestart).
