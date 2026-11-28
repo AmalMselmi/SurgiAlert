@@ -22,3 +22,5 @@ artifacts/audit/
 Thumbs.db
 .vscode/
 .idea/
+
+data/rag/
