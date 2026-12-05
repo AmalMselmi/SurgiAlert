@@ -1,0 +1,27 @@
+<p class="notice info"><strong>How to read this.</strong> The lists show which inputs pushed the
+  model score up or down for this patient (SHAP values). They describe the <strong>model’s
+  behaviour</strong>, not a medical cause. “Missing” means no value was provided.</p>
+@if (cards().length === 0) {
+  <p class="card muted">No explanation is available for this run.</p>
+}
+<div class="cards">
+  @for (c of cards(); track c.target) {
+    <article class="card">
+      <h3>{{ c.label }} <app-kind-badge [kind]="c.kind" /></h3>
+      @if (c.rows.length === 0) {
+        <p class="muted">No explanation: this area is not predicted.</p>
+      }
+      <ul class="plain">
+        @for (r of c.rows; track r.raw) {
+          <li>
+            <span class="arrow" [class.up]="r.effect === 'raises'" aria-hidden="true">
+              {{ r.effect === 'raises' ? '↑' : '↓' }}</span>
+            <span><strong>{{ r.label }}</strong>
+              <span class="muted"> value: {{ r.value }}</span><br />
+              <span class="small">{{ r.effect === 'raises' ? 'raises' : 'lowers' }} the model score</span></span>
+          </li>
+        }
+      </ul>
+    </article>
+  }
+</div>

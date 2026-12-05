@@ -1,0 +1,9 @@
+<section class="card legend" aria-label="How to read the results">
+  <h2>How to read the results</h2>
+  <p class="muted">Four different things are shown. They are never mixed.</p>
+  <ul class="plain">
+    @for (kind of kinds; track kind) {
+      <li><app-kind-badge [kind]="kind" /> <span class="muted">{{ meaning(kind) }}</span></li>
+    }
+  </ul>
+</section>

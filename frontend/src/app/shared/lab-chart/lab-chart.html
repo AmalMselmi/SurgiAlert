@@ -1,0 +1,35 @@
+<figure class="card">
+  <figcaption>
+    <strong>{{ name() }}</strong><span class="muted unit">{{ unit() }}</span>
+  </figcaption>
+  <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img"
+       [attr.aria-label]="name() + ' results over time'">
+    @if (geometry().surgeryX !== null) {
+      <rect [attr.x]="pad.left" [attr.y]="pad.top" [attr.width]="geometry().surgeryX! - pad.left"
+            [attr.height]="h - pad.top - pad.bottom" fill="#f1f4f8" />
+      <text [attr.x]="pad.left + 4" [attr.y]="pad.top + 11" class="note">before surgery ends</text>
+    }
+    @for (tick of geometry().yTicks; track tick.value) {
+      <line [attr.x1]="pad.left" [attr.x2]="w - pad.right" [attr.y1]="tick.y" [attr.y2]="tick.y"
+            class="grid" />
+      <text [attr.x]="pad.left - 5" [attr.y]="tick.y + 3" text-anchor="end" class="note">
+        {{ tick.label }}</text>
+    }
+    @for (tick of geometry().xTicks; track tick.value) {
+      <text [attr.x]="tick.x" [attr.y]="h - 17" text-anchor="middle" class="note">{{ tick.value }}</text>
+    }
+    <text [attr.x]="(w + pad.left) / 2" [attr.y]="h - 4" text-anchor="middle" class="note">
+      hours after end of surgery</text>
+    <line [attr.x1]="geometry().cpX" [attr.x2]="geometry().cpX" [attr.y1]="pad.top"
+          [attr.y2]="h - pad.bottom" class="cp" />
+    @if (geometry().path) { <path [attr.d]="geometry().path" class="line" /> }
+    @for (p of geometry().points; track $index) {
+      <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" [class]="p.available ? 'pt' : 'pt-later'">
+        <title>{{ p.tip }}</title>
+      </circle>
+    }
+  </svg>
+  @if (geometry().clamped > 0) {
+    <p class="muted small">{{ geometry().clamped }} older result(s) are drawn at the left edge.</p>
+  }
+</figure>

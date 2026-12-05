@@ -1,0 +1,46 @@
+<p class="muted">Missing information is never hidden. It lowers how much the model could use.</p>
+@if (store.run(); as run) {
+  <section class="card">
+    <h2>Alerts that are not predicted</h2>
+    @if (notPredicted().length === 0) {
+      <p>None: every alert area could be assessed at this checkpoint.</p>
+    }
+    <ul class="plain">
+      @for (n of notPredicted(); track n.target) {
+        <li><strong>{{ n.label }}</strong> <app-kind-badge [kind]="n.kind" />
+          <span class="muted">{{ n.meaning }}</span></li>
+      }
+    </ul>
+  </section>
+
+  @if (run.report; as report) {
+    <section class="card">
+      <h2>Data that could not be used</h2>
+      <h3>Clinical fields without a value ({{ report.missing_information.missing_clinical_fields.length }})</h3>
+      <p>@for (f of report.missing_information.missing_clinical_fields; track f) { <code class="chip">{{ f }}</code> }
+        @empty { <span class="muted">none</span> }</p>
+      <h3>Laboratory tests without any result ({{ report.missing_information.lab_tests_without_result.length }})</h3>
+      <p>@for (t of tests(); track t.code) { <code class="chip" [title]="t.name">{{ t.code }}</code> }
+        @empty { <span class="muted">none</span> }</p>
+      <h3>Results not yet available at this checkpoint</h3>
+      <p>{{ report.missing_information.results_not_yet_available }} result(s) were taken but their
+        laboratory delay had not passed ({{ store.info()?.lab_turnaround_min ?? 60 }} min assumed).
+        The run did not use them, so the model never sees the future.</p>
+      @if (report.snapshot.results_excluded > 0) {
+        <p>{{ report.snapshot.results_excluded }} result(s) came after the checkpoint and were excluded.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Warnings and conflicts</h2>
+      <h3>Warnings</h3>
+      <ul>@for (w of report.missing_information.warnings; track $index) { <li>{{ w }}</li> }
+        @empty { <li class="muted">none</li> }</ul>
+      <h3>Conflicting information</h3>
+      <ul>@for (c of report.conflicting_information; track $index) { <li>{{ c }}</li> }
+        @empty { <li class="muted">none detected</li> }</ul>
+    </section>
+  } @else {
+    <p class="card muted">No report was produced, so no data-quality summary is available.</p>
+  }
+}

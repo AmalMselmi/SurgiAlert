@@ -1,0 +1,71 @@
+<p class="crumbs"><a routerLink="/patients">Patients</a> › {{ patient()?.reference ?? '…' }}</p>
+@if (error()) { <p class="notice bad" role="alert">{{ error() }}</p> }
+@if (patient(); as p) {
+  <header class="page-head">
+    <h1>{{ p.reference }}</h1>
+    <app-origin-badge [origin]="origin()" />
+  </header>
+  <p class="notice info">{{ originNote() }}</p>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Patient</h2>
+      <dl class="facts">
+        @for (f of facts(); track f[0]) { <div><dt>{{ f[0] }}</dt><dd>{{ f[1] }}</dd></div> }
+      </dl>
+      <p class="muted small">{{ labCount() }} laboratory results stored.</p>
+    </div>
+
+    <div class="card">
+      <h2>Start a monitoring run</h2>
+      <p class="muted small">A run uses only the results available at the chosen checkpoint
+        (specimen time plus the laboratory delay). Hour 0 is the end of surgery.</p>
+      <label for="cp">Checkpoint</label>
+      <select id="cp" (change)="checkpoint.set(+$any($event.target).value)">
+        @for (c of checkpoints; track c) {
+          <option [value]="c" [selected]="c === checkpoint()">{{ c }} hours after surgery</option>
+        }
+      </select>
+      <label class="check">
+        <input type="checkbox" [checked]="useLlm()" (change)="useLlm.set($any($event.target).checked)" />
+        Also write literature sentences with the local language model
+        <span class="muted small">(slower, needs Ollama; the numbers never change)</span>
+      </label>
+      @if (!auth.isClinician()) {
+        <p class="notice info">Your account can read results but not start runs.</p>
+      }
+      @if (startError()) {
+        <p class="notice bad" role="alert">{{ startError() }}
+          @if (busyRun()) { <a [routerLink]="['/runs', busyRun()]">Open that run</a> }</p>
+      }
+      <button class="primary" type="button" (click)="start()"
+              [disabled]="!auth.isClinician() || starting()">
+        {{ starting() ? 'Starting…' : 'Start run' }}</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>72-hour postoperative timeline</h2>
+    <app-timeline-chart [labs]="p.labs ?? []" [runs]="runs()" [checkpoint]="checkpoint()"
+                        [turnaroundMin]="info()?.lab_turnaround_min ?? 60"
+                        (open)="openRun($event)" />
+  </section>
+
+  <section class="card">
+    <header class="page-head"><h2>Recent runs</h2>
+      <a [routerLink]="['/patients', p.id, 'history']">All prediction history</a></header>
+    @if (runs().length === 0) { <p class="muted">No run yet for this patient.</p> }
+    <ul class="plain">
+      @for (r of runs().slice(0, 5); track r.id) {
+        <li>
+          <a [routerLink]="['/runs', r.id]">{{ r.checkpoint_h }} h checkpoint</a>
+          <app-status-badge [status]="r.status" />
+          <span class="muted">{{ flagged(r) }} · {{ date(r.created_at) }}</span>
+          @if (r.newer_data_available) { <span class="badge s-warn">newer data</span> }
+        </li>
+      }
+    </ul>
+  </section>
+} @else if (!error()) {
+  <p class="muted" role="status">Loading…</p>
+}

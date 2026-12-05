@@ -1,0 +1,59 @@
+<h1>Dashboard</h1>
+@if (error()) { <p class="notice bad" role="alert">{{ error() }}</p> }
+@if (data(); as d) {
+  <section class="tiles" aria-label="Summary">
+    <div class="card tile"><strong>{{ d.patients }}</strong><span>patients</span></div>
+    <div class="card tile"><strong>{{ totalRuns() }}</strong><span>monitoring runs</span></div>
+    <div class="card tile"><strong>{{ waiting() }}</strong><span>drafts awaiting review</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Latest monitoring run per patient</h2>
+    @if (rows().length === 0) {
+      <p class="muted">No patient yet. Add demo patients with
+        <code>python -m backend.manage seed-demo</code>.</p>
+    } @else {
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Patient</th><th>Latest run</th><th>Status</th>
+            <th>Areas flagged for review</th><th>Updated</th></tr></thead>
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr>
+                <td><a [routerLink]="['/patients', row.id]">{{ row.reference }}</a></td>
+                @if (row.run; as run) {
+                  <td><a [routerLink]="['/runs', run.id]">{{ run.checkpoint_h }} h checkpoint</a></td>
+                  <td><app-status-badge [status]="run.status" />
+                    @if (run.newer_data_available) {
+                      <span class="badge s-warn" title="Results were added after this run">newer data</span>
+                    }</td>
+                  <td>@if (row.flagged.length) { {{ row.flagged.join(', ') }} }
+                    @else if (isDone(run.status)) { <span class="muted">none</span> }
+                    @else { <span class="muted">–</span> }</td>
+                  <td>{{ date(run.finished_at ?? run.created_at) }}</td>
+                } @else {
+                  <td colspan="4" class="muted">No run yet. <a [routerLink]="['/patients', row.id]">Start one</a>.</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Runs by status</h2>
+      @if (statusRows().length === 0) { <p class="muted">No run yet.</p> }
+      <ul class="plain">
+        @for (s of statusRows(); track s.status) {
+          <li><app-status-badge [status]="s.status" /> <strong>{{ s.count }}</strong></li>
+        }
+      </ul>
+    </div>
+    <app-legend />
+  </section>
+} @else if (!error()) {
+  <p class="muted" role="status">Loading…</p>
+}

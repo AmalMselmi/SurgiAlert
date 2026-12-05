@@ -1,0 +1,5 @@
+.cell { white-space: nowrap; }
+.k-above { font-weight: 700; color: var(--above); }
+.k-present { font-weight: 700; color: var(--present); }
+.k-baseline { color: var(--baseline); }
+.k-insufficient, .k-below { color: var(--muted); }

@@ -1,0 +1,10 @@
+figure { margin: 0; }
+.unit { margin-left: 0.4rem; }
+svg { width: 100%; height: auto; display: block; }
+text { font-size: 10px; fill: var(--ink); }
+.note { fill: var(--muted); }
+.grid { stroke: var(--line); }
+.cp { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; }
+.line { fill: none; stroke: var(--primary); stroke-width: 1.5; }
+.pt { fill: var(--ink); }
+.pt-later { fill: #fff; stroke: var(--muted); stroke-width: 1.5; }

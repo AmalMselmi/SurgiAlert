@@ -1,0 +1,18 @@
+<p class="muted">Dashed line: the checkpoint. Filled dots were available to this run. Hollow dots
+  arrive later and were <strong>not</strong> used. The shaded area is before the end of surgery.
+  Units are those of the VitalDB data where known.</p>
+@if (store.run()?.newer_data_available) {
+  <p class="notice warn">Results were added after this run. The charts show the current laboratory
+    data, which may include results this run did not use.</p>
+}
+@if (!store.patient()) { <p class="muted" role="status">Loading laboratory data…</p> }
+@else if (groups().length === 0) { <p class="card muted">No laboratory result is stored for this patient.</p> }
+@for (g of groups(); track g.title) {
+  <h2>{{ g.title }}</h2>
+  <div class="chart-grid">
+    @for (t of g.tests; track t.test) {
+      <app-lab-chart [test]="t.test" [labs]="t.labs" [checkpoint]="checkpoint()"
+                     [turnaroundMin]="store.info()?.lab_turnaround_min ?? 60" />
+    }
+  </div>
+}

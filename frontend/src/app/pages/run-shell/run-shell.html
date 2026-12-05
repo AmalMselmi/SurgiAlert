@@ -1,0 +1,35 @@
+@if (store.error()) { <p class="notice bad" role="alert">{{ store.error() }}</p> }
+@if (store.run(); as run) {
+  <p class="crumbs"><a routerLink="/patients">Patients</a> ›
+    <a [routerLink]="['/patients', run.patient_id]">{{ reference() }}</a> › Run
+    <a [routerLink]="['/patients', run.patient_id, 'history']">(history)</a></p>
+  <header class="page-head">
+    <h1>{{ run.checkpoint_h }} h checkpoint</h1>
+    <app-status-badge [status]="run.status" />
+    @if (store.patient()) { <app-origin-badge [origin]="origin()" /> }
+  </header>
+  <p class="muted small">Run {{ run.id }} · started {{ date(run.created_at) }} · model
+    {{ run.model_version ?? 'none' }} · {{ run.use_llm ? 'language model requested' : 'without language model' }}</p>
+
+  <div [class]="'notice ' + tone()" role="status">{{ text() }}</div>
+  @if (run.newer_data_available) {
+    <p class="notice warn" role="status"><strong>Newer data available.</strong> Laboratory results
+      were added after this run. It still shows exactly what was known then. Start a new run to
+      include them.</p>
+  }
+  @for (e of run.errors; track $index) { <p class="notice bad">{{ e }}</p> }
+
+  <nav class="tabs" aria-label="Run sections">
+    @for (t of tabs; track t.path) {
+      <a [routerLink]="t.path" routerLinkActive="active">{{ t.label }}</a>
+    }
+  </nav>
+  @if (waiting()) {
+    <p class="card muted" role="status">The agent is still working. The results appear here as soon
+      as it has finished (the page checks every 3 seconds).</p>
+  } @else {
+    <router-outlet />
+  }
+} @else if (store.loading()) {
+  <p class="muted" role="status">Loading…</p>
+}

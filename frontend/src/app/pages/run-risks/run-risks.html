@@ -1,0 +1,24 @@
+@if (alerts().length === 0 && !overall()) {
+  <p class="card muted">This run produced no prediction. See the notices above.</p>
+} @else {
+  <app-legend />
+  <h2>Six alert areas</h2>
+  <p class="muted">Alerts are <strong>laboratory signals, not diagnoses</strong>. The review
+    thresholds are operational settings of this prototype, not clinically validated limits.</p>
+  <div class="cards">
+    @for (p of alerts(); track p.target) {
+      <app-risk-card [prediction]="p" [finding]="finding(p.target)" [info]="store.info()"
+                     [checkpoint]="checkpoint()" />
+    }
+  </div>
+
+  @if (overall(); as p) {
+    <h2>Overall serious-outcome prediction</h2>
+    <p class="muted">A separate model: in-hospital death or an ICU stay of 7 days or more. It
+      is not a sum of the six alerts above.</p>
+    <div class="cards one">
+      <app-risk-card [prediction]="p" [finding]="finding(p.target)" [info]="store.info()"
+                     [checkpoint]="checkpoint()" />
+    </div>
+  }
+}

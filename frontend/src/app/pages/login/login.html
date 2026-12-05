@@ -1,0 +1,23 @@
+<main class="login">
+  <section class="card">
+    <h1><span class="logo" aria-hidden="true">✚</span> SurgiAlert</h1>
+    <p class="muted">Postoperative monitoring prototype for laboratory alerts. Log in to continue.</p>
+    @if (expired) {
+      <p class="notice warn" role="status">Your session ended. Please log in again.</p>
+    }
+    <form (submit)="submit($event)">
+      <label for="user">Username</label>
+      <input id="user" name="username" autocomplete="username" required maxlength="64"
+             [value]="username()" (input)="username.set($any($event.target).value)" />
+      <label for="pass">Password</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required
+             maxlength="200" [value]="password()" (input)="password.set($any($event.target).value)" />
+      @if (error()) { <p class="notice bad" role="alert">{{ error() }}</p> }
+      <button class="primary" type="submit" [disabled]="busy() || !username() || !password()">
+        {{ busy() ? 'Logging in…' : 'Log in' }}</button>
+    </form>
+    <p class="muted small">Accounts are created by the project administrator with
+      <code>python -m backend.manage create-user NAME</code>. The data shown are synthetic demo
+      patients and de-identified public research cases (VitalDB). No hospital patient is stored.</p>
+  </section>
+</main>

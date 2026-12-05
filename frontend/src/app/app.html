@@ -1,0 +1,18 @@
+<a class="skip" href="#main">Skip to content</a>
+@if (auth.session(); as user) {
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard"><span aria-hidden="true">✚</span> SurgiAlert</a>
+    <nav aria-label="Main">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/patients" routerLinkActive="active">Patients</a>
+    </nav>
+    <span class="spacer"></span>
+    <span class="user">{{ user.username }} <span class="badge">{{ user.role }}</span></span>
+    <button type="button" (click)="auth.logout()">Log out</button>
+  </header>
+}
+<div class="ribbon" role="note">
+  Research prototype, not a medical device and not clinically validated. Alerts are laboratory
+  signals, not diagnoses. A healthcare professional must review every result.
+</div>
+<main id="main" class="page"><router-outlet /></main>

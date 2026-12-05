@@ -1,0 +1,48 @@
+<p class="notice info"><strong>Medical evidence.</strong> Passages come from an approved list of
+  open-access articles (Europe PMC). Each sentence below was checked automatically against its
+  source passage, but you must read the source. The system never invents a reference. Evidence
+  is searched only for areas flagged for review.</p>
+@if (!report()) { <p class="card muted">No report, so no evidence for this run.</p> }
+@for (f of flagged(); track f.target) {
+  <section class="card">
+    <h2>{{ label(f) }}</h2>
+    @if (f.evidence; as e) {
+      @if (e.status === 'no_evidence') {
+        <p class="notice warn">No suitable evidence was found. Nothing is shown rather than a guess.</p>
+      } @else if (e.status === 'unverified') {
+        <p class="notice warn">No sentence passed the verification. Read the sources below.</p>
+      }
+      @if (e.note) { <p class="notice warn">{{ e.note }}</p> }
+      @if (e.statements.length) {
+        <h3>Statements (written by a language model, checked against the source)</h3>
+        <ul>
+          @for (s of e.statements; track $index) {
+            <li>{{ s.text }}
+              <span class="refs">@for (n of s.sources; track n) { [{{ n }}] }</span>
+              <details><summary>Supporting quote</summary><blockquote>“{{ s.quote }}”</blockquote></details>
+            </li>
+          }
+        </ul>
+      }
+      @if (e.passages.length) {
+        <h3>Sources</h3>
+        <ol class="plain">
+          @for (p of e.passages; track p.ref) {
+            <li>
+              <strong>[{{ p.ref }}]</strong>
+              @if (link(p.url); as href) {
+                <a [href]="href" target="_blank" rel="noopener noreferrer">{{ p.title }}</a>
+              } @else { {{ p.title }} }
+              <span class="muted">({{ p.published }}, {{ p.pmcid }}, similarity {{ score(p.score) }})</span>
+              <details><summary>Passage text</summary><p class="small">{{ p.text }}</p></details>
+            </li>
+          }
+        </ol>
+      }
+    } @else {
+      <p class="muted">No evidence was retrieved for this area.</p>
+    }
+  </section>
+} @empty {
+  @if (report()) { <p class="card muted">No area was flagged for review, so no literature was searched.</p> }
+}

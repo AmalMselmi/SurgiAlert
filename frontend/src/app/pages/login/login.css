@@ -1,0 +1,4 @@
+.login { min-height: 70vh; display: grid; place-items: center; padding: 1rem; }
+.login .card { width: min(420px, 100%); }
+form { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
+.logo { color: var(--primary); }

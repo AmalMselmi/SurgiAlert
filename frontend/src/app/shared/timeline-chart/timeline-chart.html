@@ -1,0 +1,59 @@
+<svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img"
+     aria-label="72-hour postoperative timeline with laboratory results and monitoring runs">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"
+             patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#eef2f6" />
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c3ccd6" stroke-width="2" />
+    </pattern>
+  </defs>
+
+  <text x="8" [attr.y]="runY + 4" class="lane-title">Monitoring runs</text>
+  @for (lane of lanes; track lane.area; let i = $index) {
+    <rect x="0" [attr.y]="lane.y - 19" [attr.width]="width" [attr.height]="laneH"
+          [attr.fill]="i % 2 ? 'transparent' : '#f7f9fb'" fill-opacity="0.8" />
+    <text x="8" [attr.y]="lane.y - 2" class="lane-title">{{ lane.label }}</text>
+    <text x="8" [attr.y]="lane.y + 11" class="note">{{ lane.tests }}</text>
+  }
+
+  @if (checkpoint() < 72) {
+    <rect [attr.x]="cpX()" [attr.y]="lanesTop - 8" [attr.width]="endX - cpX()"
+          [attr.height]="lanesHeight + 8" fill="url(#hatch)" />
+    <text [attr.x]="endX - 6" [attr.y]="lanesTop + 4" text-anchor="end" class="band-note">
+      not available at this checkpoint</text>
+  }
+
+  @for (t of ticks; track t) {
+    <line [attr.x1]="x(t)" [attr.x2]="x(t)" [attr.y1]="runY + 18" [attr.y2]="axisY"
+          class="grid" />
+    <text [attr.x]="x(t)" [attr.y]="axisY + 16" text-anchor="middle" class="note">{{ t }}</text>
+  }
+  <text [attr.x]="(width + 130) / 2" [attr.y]="axisY + 32" text-anchor="middle" class="note">
+    hours after the end of surgery (0 = end of surgery)</text>
+
+  <line [attr.x1]="cpX()" [attr.x2]="cpX()" [attr.y1]="runY + 18" [attr.y2]="axisY"
+        class="cp" />
+  <text [attr.x]="cpX()" [attr.y]="runY - 24" text-anchor="middle" class="cp-label">
+    checkpoint {{ checkpoint() }} h</text>
+
+  @for (b of bubbles(); track b.runId) {
+    <g class="bubble" [class]="b.cls" tabindex="0" role="link" [attr.aria-label]="b.tip"
+       (click)="open.emit(b.runId)" (keydown.enter)="open.emit(b.runId)">
+      <title>{{ b.tip }}</title>
+      <circle [attr.cx]="b.x" [attr.cy]="runY" r="11" />
+      <text [attr.x]="b.x" [attr.y]="runY + 4" text-anchor="middle">{{ b.text }}</text>
+    </g>
+  }
+
+  @for (d of dots(); track $index) {
+    <circle [attr.cx]="d.x" [attr.cy]="d.y" r="4.5" [class]="d.available ? 'lab' : 'lab-later'">
+      <title>{{ d.tip }}</title>
+    </circle>
+  }
+</svg>
+<p class="muted small">
+  Filled dots: results available at the checkpoint. Hollow dots on the hatched area: results
+  that arrive later and are <strong>not</strong> used by a run at this checkpoint.
+  A run bubble shows the number of areas flagged for review (<strong>!</strong> = failed or blocked).
+  @if (hidden() > 0) { {{ hidden() }} result(s) before surgery or after 72 h are not drawn. }
+</p>

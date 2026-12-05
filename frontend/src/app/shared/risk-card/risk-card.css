@@ -1,0 +1,15 @@
+.risk { display: flex; flex-direction: column; gap: 0.4rem; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+  flex-wrap: wrap; }
+h3 { margin: 0; }
+.big { font-size: 2rem; font-weight: 700; margin: 0.2rem 0 0; }
+.big small { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.bar { position: relative; height: 12px; background: var(--line); border-radius: 6px; }
+.fill { height: 100%; background: var(--above); border-radius: 6px; }
+.fill.low { background: var(--below); }
+.mark { position: absolute; top: -4px; width: 3px; height: 20px; background: var(--ink); }
+.scale { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted);
+  margin: 0.2rem 0; }
+.mini { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+.mini caption { text-align: left; font-weight: 600; padding-bottom: 0.2rem; }
+.mini th, .mini td { text-align: left; padding: 0.2rem 0.3rem; border-top: 1px solid var(--line); }

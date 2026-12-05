@@ -1,0 +1,35 @@
+<h1>Patients</h1>
+<p class="muted">Synthetic demo patients and de-identified VitalDB research cases. No name or
+  hospital record is stored.</p>
+@if (error()) { <p class="notice bad" role="alert">{{ error() }}</p> }
+<section class="card">
+  <label for="find">Find by reference</label>
+  <input id="find" type="search" placeholder="for example SYNTHETIC or VITALDB-4617"
+         [value]="query()" (input)="query.set($any($event.target).value)" />
+  @if (loaded()) {
+    <p class="muted small" role="status">{{ shown().length }} of {{ all().length }} patients</p>
+  }
+  @if (shown().length) {
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Reference</th><th>Source</th><th>Age / sex</th><th>Department</th>
+          <th>Operation</th><th>ASA</th><th>Added</th></tr></thead>
+        <tbody>
+          @for (p of shown(); track p.id) {
+            <tr>
+              <td><a [routerLink]="['/patients', p.id]">{{ p.reference }}</a></td>
+              <td><app-origin-badge [origin]="origin(p)" /></td>
+              <td>{{ p.patient.age }} / {{ p.patient.sex }}</td>
+              <td>{{ p.patient.department }}</td>
+              <td>{{ p.patient.optype }}</td>
+              <td>{{ p.patient.asa ?? '–' }}</td>
+              <td>{{ date(p.created_at) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (loaded()) {
+    <p class="muted">No patient matches.</p>
+  }
+</section>

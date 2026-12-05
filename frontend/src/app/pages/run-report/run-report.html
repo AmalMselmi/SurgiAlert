@@ -1,0 +1,84 @@
+@if (report(); as r) {
+  <section class="card report">
+    <h2>Monitoring report</h2>
+    <p class="notice warn">Draft for a healthcare professional. This is not a diagnosis and gives no
+      treatment advice.</p>
+    <h3>Overview ({{ r.summary_origin }})</h3>
+    <p>{{ r.summary }}</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Area</th><th>Category</th><th>Model estimate</th><th>Measured</th></tr></thead>
+        <tbody>
+          @for (row of rows(); track row.target) {
+            <tr>
+              <td>{{ row.label }}</td>
+              <td><app-kind-badge [kind]="row.kind" /></td>
+              <td>{{ row.estimate }}</td>
+              <td>{{ row.measured }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <h3>Verification</h3>
+    <p>Numbers recomputed independently:
+      <strong>{{ r.verification.numbers_reproduced ? 'identical' : 'NOT identical' }}</strong>.
+      The language model never changes a number.</p>
+    <ul>@for (p of r.verification.problems; track $index) { <li>{{ p }}</li> }</ul>
+    <p class="muted small">{{ r.disclaimer }}</p>
+    <button type="button" (click)="print()">Print report</button>
+  </section>
+
+  <section class="card">
+    <h2>Human review</h2>
+    @if (review(); as v) {
+      <p>Decision: <strong>{{ decisionText(v.decision) }}</strong> by {{ v.reviewer }}
+        on {{ date(v.created_at) }}.</p>
+      @if (v.comment) { <p>Comment: {{ v.comment }}</p> }
+    } @else if (run()?.status === 'pending_review') {
+      @if (auth.isClinician()) {
+        <p class="muted small">Approving records that a person read this draft. It does not
+          validate the model.</p>
+        <fieldset>
+          <legend>Decision</legend>
+          @for (d of decisions; track d.value) {
+            <label class="check"><input type="radio" name="decision" [value]="d.value"
+              [checked]="decision() === d.value" (change)="decision.set(d.value)" /> {{ d.label }}</label>
+          }
+        </fieldset>
+        <label for="comment">Comment (optional)</label>
+        <textarea id="comment" rows="3" maxlength="1000" [value]="comment()"
+                  (input)="comment.set($any($event.target).value)"></textarea>
+        @if (reviewError()) { <p class="notice bad" role="alert">{{ reviewError() }}</p> }
+        <button class="primary" type="button" (click)="submit()" [disabled]="!decision() || saving()">
+          {{ saving() ? 'Saving…' : 'Record decision' }}</button>
+      } @else {
+        <p class="notice info">Only a clinician account can review a report.</p>
+      }
+    } @else {
+      <p class="muted">This run is not waiting for a review.</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Ask about this report</h2>
+    <p class="muted small">Questions are answered from this report or from checked literature.
+      Questions about diagnosis or treatment are refused.</p>
+    <form (submit)="ask($event)" class="askform">
+      <label for="q" class="sr">Question</label>
+      <input id="q" maxlength="500" placeholder="for example: What is missing?"
+             [value]="question()" (input)="question.set($any($event.target).value)" />
+      <button type="submit" [disabled]="asking() || !question().trim()">{{ asking() ? 'Working…' : 'Ask' }}</button>
+    </form>
+    @if (askError()) { <p class="notice bad" role="alert">{{ askError() }}</p> }
+    @for (a of answers(); track $index) {
+      <div class="qa">
+        <p><strong>Q: {{ a.question }}</strong></p>
+        <p class="muted small">{{ origin(a.origin) }}</p>
+        <p class="answer">{{ a.answer }}</p>
+      </div>
+    }
+  </section>
+} @else {
+  <p class="card muted">This run has no report.</p>
+}

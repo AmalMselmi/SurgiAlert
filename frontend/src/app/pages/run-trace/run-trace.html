@@ -1,0 +1,28 @@
+<p class="notice info"><strong>How the agent works.</strong> Fixed code chooses the steps and
+  their order. The language model is used only to write literature sentences, and it never
+  changes a prediction. Steps are retried at most twice, and every step is recorded here.</p>
+@if (run(); as r) {
+  <section class="card">
+    <h2>Execution trace</h2>
+    @if (r.trace.length === 0) { <p class="muted">No step was recorded.</p> }
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Step (tool)</th><th>Status</th><th>Attempts</th><th>Duration</th></tr></thead>
+        <tbody>
+          @for (s of r.trace; track $index) {
+            <tr>
+              <td>{{ $index + 1 }}</td>
+              <td><code>{{ s.tool }}</code></td>
+              <td><span class="badge" [class]="s.status === 'ok' ? 's-ok' : 's-bad'">{{ s.status }}</span></td>
+              <td>{{ s.attempts }}</td>
+              <td class="dur"><span class="durbar" [style.width.%]="share(s.duration_ms)"></span>
+                {{ s.duration_ms }} ms</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Started {{ date(r.created_at) }} · finished {{ date(r.finished_at) }} ·
+      model {{ r.model_version ?? 'none' }} · {{ r.evidence.length }} evidence reference(s) stored.</p>
+  </section>
+}

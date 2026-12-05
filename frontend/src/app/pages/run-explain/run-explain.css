@@ -1,0 +1,3 @@
+li { display: flex; gap: 0.6rem; margin: 0.5rem 0; }
+.arrow { font-weight: 700; width: 1.4rem; color: var(--below); }
+.arrow.up { color: var(--above); }

@@ -1,0 +1,37 @@
+<p class="crumbs"><a routerLink="/patients">Patients</a> ›
+  <a [routerLink]="['/patients', id()]">{{ reference() }}</a> › History</p>
+<h1>Prediction history</h1>
+<p class="muted">Every run is kept exactly as it was produced. New laboratory results never
+  change an old run; they only mark it as <span class="badge s-warn">newer data</span>.</p>
+@if (error()) { <p class="notice bad" role="alert">{{ error() }}</p> }
+@if (runs().length === 0 && loaded()) { <p class="card muted">No run yet for this patient.</p> }
+@if (runs().length) {
+  <section class="card">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>When</th><th>Checkpoint</th><th>Status</th>
+            @for (t of targets; track t) { <th>{{ label(t) }}</th> }
+            <th>Model</th></tr>
+        </thead>
+        <tbody>
+          @for (r of runs(); track r.id) {
+            <tr>
+              <td><a [routerLink]="['/runs', r.id]">{{ date(r.created_at) }}</a></td>
+              <td>{{ r.checkpoint_h }} h</td>
+              <td><app-status-badge [status]="r.status" />
+                @if (r.newer_data_available) { <span class="badge s-warn">newer data</span> }</td>
+              @for (c of cells(r); track $index) {
+                <td [title]="c.tip" [class]="'cell ' + c.cls"><span aria-hidden="true">{{ c.glyph }}</span> {{ c.text }}</td>
+              }
+              <td class="muted small">{{ r.model_version ?? '–' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">▲ predicted above review threshold · ▽ predicted below · ■ already
+      present (measured) · ◆ abnormal before surgery · ? not enough information.
+      Percentages are model estimates, not measurements.</p>
+  </section>
+}

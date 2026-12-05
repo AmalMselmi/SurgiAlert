@@ -1,0 +1,19 @@
+svg { width: 100%; height: auto; display: block; }
+text { font-size: 11px; fill: var(--ink); }
+.note { fill: var(--muted); font-size: 10px; }
+.lane-title { font-weight: 600; }
+.band-note { fill: var(--ink); font-size: 10px; font-style: italic; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.cp { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; }
+.cp-label { fill: var(--primary); font-weight: 700; }
+.lab { fill: var(--ink); }
+.lab-later { fill: #fff; stroke: var(--muted); stroke-width: 1.5; }
+.bubble { cursor: pointer; }
+.bubble circle { stroke-width: 2; }
+.bubble text { font-weight: 700; fill: #fff; }
+.flag circle { fill: var(--above); stroke: var(--above); }
+.clear circle { fill: var(--below); stroke: var(--below); }
+.wait circle { fill: #fff; stroke: var(--muted); stroke-dasharray: 3 2; }
+.wait text { fill: var(--ink); }
+.bad circle { fill: var(--present); stroke: var(--present); }
+.bubble:focus-visible circle { stroke: var(--ink); stroke-width: 3; }

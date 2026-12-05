@@ -1,0 +1,42 @@
+<article class="card risk" [class]="'k-' + kind() + '-card'">
+  <header>
+    <h3>{{ title() }}</h3>
+    <app-kind-badge [kind]="kind()" />
+  </header>
+
+  @if (kind() === 'above' || kind() === 'below') {
+    <p class="big" aria-label="Model estimate">{{ pct() }}<small> model estimate</small></p>
+    <div class="bar" role="img" [attr.aria-label]="barLabel()">
+      <div class="fill" [class.low]="kind() === 'below'" [style.width.%]="fill()"></div>
+      <div class="mark" [style.left.%]="mark()"></div>
+    </div>
+    <p class="scale"><span>0%</span><span>review threshold {{ thresholdText() }}</span>
+      <span>{{ axisText() }}</span></p>
+    <p class="muted small">{{ calibration() }} {{ window() }}</p>
+  } @else if (kind() === 'present') {
+    <p><strong>Measured, not predicted.</strong> The laboratory criterion for this area is
+      already met in the results available at this checkpoint.</p>
+  } @else if (kind() === 'baseline') {
+    <p><strong>No prediction is made.</strong> The value was abnormal before surgery, so a new
+      event cannot be defined.</p>
+  } @else {
+    <p><strong>No prediction is made.</strong> Some information is missing.
+      <a [routerLink]="['../missing']">See what is missing</a>.</p>
+  }
+
+  @if (finding()?.measured?.length) {
+    <table class="mini" aria-label="Measured values">
+      <caption>Measured values</caption>
+      <thead><tr><th>Test</th><th>Before surgery</th><th>Latest available</th></tr></thead>
+      <tbody>
+        @for (m of finding()!.measured; track m.test) {
+          <tr>
+            <td>{{ testName(m.test) }}</td>
+            <td>{{ number(m.baseline_lab) }}</td>
+            <td>{{ number(m.latest) }} <span class="muted">({{ time(m.latest_time_h) }})</span></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</article>

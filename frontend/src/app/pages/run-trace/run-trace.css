@@ -1,0 +1,2 @@
+.dur { min-width: 180px; }
+.durbar { display: block; height: 6px; background: var(--primary); border-radius: 3px; min-width: 2px; margin-bottom: 2px; }
